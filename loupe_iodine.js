@@ -458,8 +458,8 @@ float sph(vec3 p,vec3 r,float s){
  float k=dot(p,r),d=k*k-dot(p,p)+s*s;
  return d<0.?100.:-k-sqrt(d);
 }
-void main(){
- vec2 uv=(q0-screen.zw)/screen.xy;
+float PW=0.;
+void one(vec2 uv){
  if(kindM==2){float r=length(uv)/1.42;float a=exp(-r*r*2.7)*smoothstep(1.,.5,r)*.9;result=vec4(vec3(.95,.92,1.)*a,a);return;}
  bool rods=kindM==1||kindM==4;
  vec3 O=vec3(0.,0.,6.8)*model,D=normalize(vec3(uv,-6.8))*model;
@@ -480,8 +480,8 @@ void main(){
   float L=0.;vec3 c0;vec3 cv=model*center;
   if(rod){vec2 ax=(model*vec3(1.,0.,0.)).xy,w=normalize(vec2(-ax.y,ax.x)+1e-5);if(w.y<0.)w=-w;float s1=.5-.5*dot(n.xy,w)/max(length(n.xy),.0001)*length(n.xy);c0=vec3(.612,.212,.710);
    float wh=s1<.2?.32*s1/.2:s1<.3?mix(.32,.78,(s1-.2)/.1):s1<.42?mix(.78,.28,(s1-.3)/.12):.28*(1.-sat((s1-.42)/.2));float bl=s1<.2?.25*(1.-s1/.2):.55*sat((s1-.62)/.38);c0=mix(mix(c0,vec3(1.),wh),vec3(0.),bl);
-  }else{vec2 q=n.xy;float g=length(q-vec2(-.2,.28))/1.36;c0=mix(vec3(.698,.384,.773),vec3(.612,.212,.710),smoothstep(.1,.3,g));c0=mix(c0,vec3(.416,.145,.482),sat((g-.78)/.22));
-   float px=length(fwidth(q))+.001;c0=mix(c0,vec3(1.),.28*(1.-smoothstep(-px,px,length(q-vec2(-.32,.36))-.28)));
+  }else{vec2 q=n.xy-normalize(vec3(0.,0.,6.8)-cv).xy;/* 공 한가운데에 글자 */float g=length(q-vec2(-.2,.28))/1.36;c0=mix(vec3(.698,.384,.773),vec3(.612,.212,.710),smoothstep(.1,.3,g));c0=mix(c0,vec3(.416,.145,.482),sat((g-.78)/.22));
+   float px=PW*(6.8-cv.z)/(6.8*s)+.001;/* fwidth(q)는 테두리에서 튀어 흰 점선이 생김 (b1560) */c0=mix(c0,vec3(1.),.28*(1.-smoothstep(-px,px,length(q-vec2(-.32,.36))-.28)));
    vec2 b=abs(q-vec2(0.,.007))-vec2(.078,.279);c0=mix(c0,vec3(.945,.953,.961),(1.-smoothstep(-px,px,max(b.x,b.y))));c0=mix(c0,vec3(.045,.05,.066),sat(-cv.z*.6)*.5);}
   c0=clamp(c0*mix(1.,state.w,.8),0.,1.);if(uvOn)c0=vec3(.16,.09,.5)*dot(c0,vec3(.8));result=vec4(c0,1.);return;}
  vec3 V=model*D,R=reflect(V,n);
@@ -495,6 +495,18 @@ void main(){
  if(rod)col=(vec3(.128,.121,.167)+glint*.265)*(.55+.45*gauss(7.*p.x));
  result=vec4(film(state.w*col),1.);
  if(uvOn)result.rgb=vec3(.16,.09,.5)*dot(result.rgb,vec3(.8));
+}
+void main(){
+ vec2 uv=(q0-screen.zw)/screen.xy,dx=dFdx(uv),dy=dFdy(uv);PW=length(fwidth(uv));
+ if(kindM>1){one(uv);return;}
+ /* 가장자리만 네 번 찍어 평균 */
+ vec3 O=vec3(0.,0.,6.8)*model,D=normalize(vec3(uv,-6.8))*model,C=vec3(.508,0,0);
+ float s=kindM==1?.3754:.623,w=PW*2.,a=length(cross(O-C,D)),b=length(cross(O+C,D));
+ bool e=abs(a-s)<w||abs(b-s)<w||abs(sph(O-C,D,s)-sph(O+C,D,s))<w*4.||(kindM==1&&min(a,b)>s-w&&min(a,b)<.6);
+ if(!e){one(uv);return;}
+ vec4 c=vec4(0.);
+ one(uv+dx*.125+dy*.375);c+=result;one(uv-dx*.375+dy*.125);c+=result;one(uv-dx*.125-dy*.375);c+=result;one(uv+dx*.375-dy*.125);c+=result;
+ result=c*.25;
 }`;
 
 const S0={v:.52,w:0,t:1.8,kn:0,pf:null,pow:1,rods:false},NP=new Float32Array(16);
