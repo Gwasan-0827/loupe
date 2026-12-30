@@ -269,7 +269,7 @@ function expand(k){
  obj.v=out;obj.raw=v;return obj
 }
 
-const S0={blue:.45,gloss:1,grain:[.81,1],font:'roman'},FN={roman:1,lora:2,space:3};
+const S0={blue:.45,gloss:1,grain:[.81,1],font:''},FN={roman:1,lora:2,space:3};
 window.LP_CRM=function(g){
  const link=(v,f)=>{const p=g.createProgram();for(const [t,q] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(t);g.shaderSource(h,q);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(p,h);g.deleteShader(h)}g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));const a={p};for(const k of ['model','sunMap','eye','zoom','asp','lift','room','tex','shade','field','settings','mode','cube','blue','sun','magn','fast','uvOn','H','lpLZ'])a[k]=g.getUniformLocation(p,k);return a};
  const T=g.TEXTURE_3D,S=g.TEXTURE_2D,CAP=[g.CULL_FACE,g.DEPTH_TEST,g.SCISSOR_TEST,g.BLEND];
@@ -292,7 +292,7 @@ void main(){}`);
  PI.forEach((k,i)=>g.pixelStorei(k,pi[i]));rest(s0);
  const vaos=[];let last='';
  const vao=j=>{if(vaos[j])return vaos[j];const o=expand(j),v=g.createVertexArray();g.bindVertexArray(v);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,o.v,g.STATIC_DRAW);for(const [i,n,r] of [[0,3,0],[1,3,3],[2,2,6],[3,3,8]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,44,r*4)}o.v=o.raw=null;return vaos[j]=v};
- return {draw(o){const s=window.LP_CHS||S0,id=o.id,j=id?FN[s.font]||1:0,m=o.R,n=geom[j].i.length,sv=save(),mode=o.wire?2:0;
+ return {draw(o){const s=window.LP_CHS||S0,id=o.id,j=id?FN[s.font]||(o.ph?2:1):0,m=o.R,n=geom[j].i.length,sv=save(),mode=o.wire?2:0;
   try{
    const sr=mul(X(-41),Y(32-(mode?0:o.angle-72))),sm=mul(sr,m),key=[j,...sm].join('/'),A=vao(j);g.bindVertexArray(A);
    g.enable(g.DEPTH_TEST);g.depthFunc(g.LESS);g.enable(g.CULL_FACE);g.cullFace(g.BACK);g.disable(g.BLEND);
