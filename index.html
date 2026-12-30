@@ -3338,10 +3338,14 @@ html.lpLz #stone{cursor:none!important}#stone{-webkit-touch-callout:none;-webkit
 const can=document.getElementById('stone'),L=document.getElementById('lpLens'),B=document.getElementById('lpLensB'),H=document.documentElement;if(!can||!L)return;
 const cv=L.querySelector('canvas'),x=cv.getContext('2d'),lab=L.querySelector('b'),EN=(()=>{try{return LP_GET().EN}catch(e){return false}})();
 let on=false,hold=false,K=3,Kt=3,px=-1,py=-1,mx=-999,my=-999,touch=false,vis=false,dirty=false,tm=0,sx=0,sy=0,pid=null,raf=0,ax=-999,ay=-999,p2=null,y2=0,t2=0;/* ax·ay = 폰에서 실제로 보는 자리. 배율이 높으면 손가락보다 천천히 움직임 */let tip=false;try{tip=!localStorage.getItem('lp_lz2')}catch(e){}
+let sd=0,tx=0,ty=0,ox=0,oy=0;/* 손가락에서 확대경까지: t = 갈 자리, o = 지금 */
 const size=()=>touch?Math.min(180,innerWidth*.44):innerWidth>=1800&&innerHeight>=1000?300:230;
 const show=v=>{if(v!==vis){vis=v;L.classList.toggle('on',v);H.classList.toggle('lpLz',v);if(v){L.classList.toggle('tc',touch);iris()}}};
 function place(){const r=can.getBoundingClientRect(),S=size();px=(touch?ax:mx)-r.left;py=(touch?ay:my)-r.top;let cx=mx,cy=my;
- if(touch){const B=S*.66+4;cy=my-B-52;if(cy<B){cy=B;cx=mx+(mx>innerWidth/2?-1:1)*(B+44)}cx=Math.max(B,Math.min(innerWidth-B,cx))}
+ if(touch){/* 손가락 위에 뜨다가 위가 막히면 손가락을 돌아 옆으로 비킴. 순간이동 없이 이어지고, 옆쪽은 정말 가려질 때만 바꿈 (b1550, 제보: 과산) */
+  const B=S*.66+4,R=B+52,e=S*.57,W=innerWidth;cy=Math.max(B,my-R);const dx=Math.sqrt(Math.max(0,R*R-(my-cy)*(my-cy))),at=d=>Math.max(e,Math.min(W-e,mx+d*dx)),ds=d=>Math.hypot(at(d)-mx,cy-my);
+  if(dx<1)sd=0;else if(!sd)sd=mx>W/2?-1:1;else if(ds(sd)<S*.5+26&&ds(-sd)>ds(sd)+18)sd=-sd;
+  tx=at(sd)-mx;ty=cy-my;if(!vis){ox=tx;oy=ty}cx=mx+ox;cy=my+oy}
  L.style.setProperty('--s',S+'px');L.style.transform='translate('+(cx-S/2).toFixed(1)+'px,'+(cy-S/2).toFixed(1)+'px)';flip()}
 function paint(){dirty=false;if(!vis||!window.LP_LZR)return;const S=size(),r=can.getBoundingClientRect(),z=S*Math.min(2,Math.max(1,devicePixelRatio||1))*(window.LP_QK&&LP_QK<1?LP_QK:1);
  let q;try{q=LP_LZR(px,py,K,S,z,(D,W,Hh)=>{if(cv.width!==D){cv.width=cv.height=D}
@@ -3378,7 +3382,7 @@ function dial(){const k=K.toFixed(2);if(k!==shown){shown=k;{let m=0;while(m<MK.l
  let a=null;try{a=LP_GET().angle}catch(e){}if(a!==null&&a!==lt0){lt0=a;LT.setAttribute('transform','rotate('+(-(a+100)).toFixed(1)+')')}}
 function flip(){if(touch)return;const S=size(),f=mx+S*.61+lw+8>innerWidth,u=my+S*.52+lh+4>innerHeight;L.classList.toggle('fl',f);L.classList.toggle('up',u);LD.setAttribute('transform','scale('+(f?-1:1)+' '+(u?-1:1)+')')}
 /* 열릴 때 조리개가 벌어짐 */let i0=0;function iris(){i0=performance.now();if(!window.LP_IRIS||H.classList.contains('lpRM')){IR.style.opacity=0;return}const [a,b]=IR.children;(function f(){const u=Math.min(1,(performance.now()-i0)/460),e=1-Math.pow(1-u,2.6),q=LP_IRIS(1.5+e*57,50);a.setAttribute('d',q[0]);b.setAttribute('d',q[1]);IR.style.opacity=u<1?1:0;if(u<1&&vis)requestAnimationFrame(f);else IR.style.opacity=0})()}
-function loop(){raf=0;if(!vis)return;if(touch&&K<4&&(Math.abs(mx-ax)+Math.abs(my-ay)>.5)){ax+=(mx-ax)*.12;ay+=(my-ay)*.12;place();dirty=true}if(Math.abs(Kt-K)>.004){K+=(Kt-K)*.25;dirty=true}else if(K!==Kt){K=Kt;dirty=true}if(dirty)paint();if(K>10.05&&!sk)sk=requestAnimationFrame(shake);raf=requestAnimationFrame(loop)}
+function loop(){raf=0;if(!vis)return;if(touch&&K<4&&(Math.abs(mx-ax)+Math.abs(my-ay)>.5)){ax+=(mx-ax)*.12;ay+=(my-ay)*.12;place();dirty=true}if(touch&&Math.abs(tx-ox)+Math.abs(ty-oy)>.4){ox+=(tx-ox)*.17;oy+=(ty-oy)*.17;place()}if(Math.abs(Kt-K)>.004){K+=(Kt-K)*.25;dirty=true}else if(K!==Kt){K=Kt;dirty=true}if(dirty)paint();if(K>10.05&&!sk)sk=requestAnimationFrame(shake);raf=requestAnimationFrame(loop)}
 const go=()=>{dirty=true;if(!raf)raf=requestAnimationFrame(loop)};
 /* 보석이 돌거나 바뀌어서 큰 화면을 새로 그렸을 때 */window.LP_LZF=()=>{if(vis)paint()};
 window.LP_LZG=()=>{if(vis)go()};const stop=()=>{p2=null;clearTimeout(tm);tm=0;hold=false;window.LP_LZH=false;show(false)};
