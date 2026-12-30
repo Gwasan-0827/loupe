@@ -274,6 +274,16 @@ vec3 metal(vec3 v,vec3 n,vec3 d){
  vec3 e=studioLight(v,r,.047);
  vec3 col=e*(.287+.044*scratches)+vec3(.041,.048,.079)*(1.04+scratches*.27);
  col*=.7+.3*cos(x*144.)*ridge*aa;
+ if(row<.7935&&N.y<-.5){/* 뚜껑 안쪽 면: 고무 패킹, 병 입구가 닿는 홈, 쇠 테두리 */
+  float q=U.z,w=fwidth(q)+.002,sh=.55+.45*sat(dot(n,normalize(vec3(-.35,.5,.8))));
+  vec3 pad=vec3(.40,.39,.47)*sh*(.9+.1*fine)+e*.05;
+  pad*=1.-.32*window1(q,.262,.274,w)-.18*window1(q,.150,.158,w);
+  pad+=vec3(.12)*window1(q,.274,.284,w);
+  vec3 rim=e*.34+vec3(.16,.17,.23)*sh;
+  col=mix(pad,rim,smoothstep(.386,.392,q));
+  col*=1.-.86*window1(q,.340,.386,w);
+  return film(col*state.w);
+ }
  float stamp=0.;
  if(row>1.063&&U.z<.376){
   stamp=texture(design,P.xz*1.46+.5).r;
@@ -528,7 +538,7 @@ window.LP_IOD=function(g){
    if(o.wire){wireBuf();const L=n=>{g.uniform1i(main.mode,5);g.cullFace(g.BACK);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);g.drawArrays(g.TRIANGLES,...RG[n]);g.disable(g.POLYGON_OFFSET_FILL);g.uniform1i(main.mode,6);g.depthFunc(g.LEQUAL);g.drawElements(g.LINES,RG[n][1]*2,g.UNSIGNED_INT,RG[n][0]*8);g.depthFunc(g.LESS)};ready();if(id===1){L('specimen');return}L('bed');if(s.w>.002)L('wall');L('cap');g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.uniform1i(main.mode,7);g.drawArrays(g.TRIANGLES,...RG.glass);g.depthMask(true);return}
    if(pr===3){full(2);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
    if(id===1){ready();g.cullFace(g.BACK);D('specimen',0);return}
-   const r=target(o.lz?1:0,w,h);put(6,T2,null);put(7,T2,null);g.bindFramebuffer(g.FRAMEBUFFER,r.f);g.disable(g.BLEND);g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);ready();g.cullFace(g.BACK);D('bed',0);if(s.w>.002)D('wall',0);
+   const r=target(o.lz?1:0,w,h);put(6,T2,null);put(7,T2,null);g.bindFramebuffer(g.FRAMEBUFFER,r.f);g.disable(g.BLEND);g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);ready();g.cullFace(g.BACK);D('bed',0);if(s.w>.002)D('wall',0);if(M[5]<.02)D('cap',3);/* 아래에서 보면 유리 너머로 뚜껑이 보여야 함 */
    g.bindFramebuffer(g.FRAMEBUFFER,sv.fb);g.viewport(...vp);put(6,T2,r.c);put(7,T2,r.z);if(pr===3)g.enable(g.BLEND);D('glass',2);D('cap',3);
   }finally{rest(sv)}}}};
 })();
