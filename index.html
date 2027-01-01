@@ -895,6 +895,14 @@ void main(){
    P:[LP_DP,LP_DP,LP_DP],z:(k,ph)=>ph?.82:.74}};
  /* i = GEMS 번호, -1 = 돌. 준비됨 1 · 받는 중 0 · 실패 -1 */
  const LP_GL={},LP_GZ={"fluorite": 363740, "magnetite": 647789, "gold": 9559661, "silver": 11107089, "copper": 10150215, "osmium": 6763450, "platinum": 7579828, "amber": 6955990, "ice": 1631323, "tree": 22181, "corundum": 238211, "rubyraw": 238211, "celestine": 1847846, "silicon": 1853934, "chromium": 1444821, "iodine": 33451, "gallium": 26116, "cinnabar": 1456116, "benitoiteraw": 158408, "labradorite": 20627, "mercury": 30328, "cesium": 28994, "halite": 41604, "pearl": 27046, "rubystar": 321672, "sapphirestar": 321672, "sapphireraw": 238211, "stone": 4065410, "diealmond": 8805496, "watermelon": 5560712, "bismuth": 5850647, "opal": 1102660, "kyawthuite": 188411, "dumortierite": 235442, "pyrite": 2453552},gfSt=i=>i<0?'stone':GEMS[i].st||'garnet';
+ if(window.LP_APR){/* b1593 만우절: 백금을 누르면 하얀 페인트를 칠한 금 (과산). 백금 자리의 LP_X · LP_XM · LP_XL과 설명을 통째로 바꿔 끼움. LP_FPS 1 = 가짜, LP_FPN = 백금을 또 눌렀음 */const J=window.LP_JA,w=(k,e,j)=>EN?e:J?j:k,A=LP_X.gold,
+  F={...A,photo:undefined,real:undefined,fn:'LP_FPT',sh:[w('백금','Platinum','プラチナ'),w('백금 큐브','Platinum cube','プラチナキューブ'),w('백금박','Platinum leaf','プラチナ箔')],nm:[w('백금 덩어리','Platinum, freshly painted','プラチナのかたまり'),w('원소 수집용 백금 큐브','Element collector cube','元素コレクション用キューブ'),w('백금박','Platinum leaf','プラチナ箔')],
+   tx:['',w('정면에 Pt라고 적혀 있잖아요. 그러니까 백금이에요. 포스트잇은 떼지 마세요.','It says Pt right there on the front, so it is platinum. Please do not peel off the sticky note.','正面にPtと書いてあります。だからプラチナです。ふせんははがさないでください。'),w('아주 얇게 편 백금이에요. 구겨진 데서 페인트가 좀 떨어졌는데, 원래 그래요.','Platinum beaten very thin. Some paint came off at the folds. That is normal.','とても薄くのばしたプラチナです。しわのところで塗料が少しはがれましたが、もともとこうです。')]},
+  D=[w('78번 원소 백금이에요. 하얗잖아요. 페인트 냄새는 기분 탓이에요. 참고로 「화이트 골드」도 백금이 아니라 금에 하얀 금속을 섞은 합금이에요. 이름 때문에 진짜로 많이 헷갈려요. 백금을 한 번 더 누르면 진짜가 나와요.','',J?'78番元素のプラチナです。白いでしょう。ペンキのにおいは気のせいです。ちなみに「ホワイトゴールド」も白金ではなく、金に白い金属を混ぜた合金です。名前のせいで本当によく間違えられます。プラチナをもう一度押すと本物が出ます。':''),'This is platinum, element 78. Look how white it is. The paint smell is just your imagination. By the way, white gold is not platinum either. It is gold alloyed with white metals, and people really do mix them up. Press Platinum again to see the real one.'],
+  KP=[{x:LP_X.platinum},{x:F}],GP=GEMS.filter(G=>G.st==='platinum').map(G=>[G,G.d,G.de]);
+  let ok=true;Object.defineProperty(window,'LP_FPT',{configurable:true,get:()=>ok&&window.LP_GLD&&window.LP_FPG?LP_FPG:undefined,set:v=>{if(!v)ok=false}});
+  window.LP_FPS=0;window.LP_FPW=(v,say)=>{if(say)setTimeout(()=>dispatchEvent(new Event('lpfg')),0);if(v===LP_FPS)return;const a=KP[LP_FPS],b=KP[v];a.m=LP_XM.platinum;a.l=LP_XL.platinum;LP_X.platinum=b.x;LP_XM.platinum=b.m;LP_XL.platinum=b.l;if(!b.m)delete LP_XM.platinum;LP_FPS=v;LP_XC='';for(const [G,d,de] of GP){G.d=v?D[0]:d;G.de=v?D[1]:de}};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-k=platinum]');window.LP_FPN=b&&document.querySelector('main').dataset.st==='platinum'?1:0},true)}
  window.LP_GFS=i=>LP_X[gfSt(i)]?LP_GZ[gfSt(i)]||0:0;
  window.LP_GFR=i=>{const st=gfSt(i),X0=LP_X[st];if(!X0||LP_XM[st])return 1;if(window[X0.fn]){try{while(g.getError());LP_XM[st]=window[X0.fn](g);return g.getError()?-1:1}catch(e){console.error(e);return -1}}
   if(!LP_XL[st]){LP_XL[st]=1;const sc=document.createElement('script');sc.src=X0.f;sc.onload=()=>update(false);sc.onerror=()=>{LP_XL[st]=0;LP_GL[st]=-1};document.head.appendChild(sc)}return LP_GL[st]||0};
@@ -937,7 +945,7 @@ void main(){
    if(!window.fetch||!window.ReadableStream){viaTag();return}
    fetch(X0.f).then(async r=>{if(!r.ok)throw Error(r.status);const tot=SZ[X0.f.split('?')[0].split('/').pop()]||0;if(!r.body||!tot){if(t)t.classList.add('ind');return r.text()}const rd=r.body.getReader(),dec=new TextDecoder(),parts=[];let got=0;for(;;){const {done:d,value:v}=await rd.read();if(d)break;got+=v.length;parts.push(dec.decode(v,{stream:true}));prog(Math.min(1,got/tot))}parts.push(dec.decode());return parts.join('')})
     .then(txt=>{prog(1);if(N)N.textContent='100%';setTimeout(()=>{const sc=document.createElement('script');sc.text=txt;document.head.appendChild(sc);done()},30)}).catch(()=>viaTag())}
- function setGem(i){if(window.LP_APR){/* b1591 만우절: 금을 누르면 황철석 (과산) */const t=GEMS[i].st,c=(GEMS[gi]||{}).st;if(t==='gold'){if(c!=='gold'&&!(c==='pyrite'&&window.LP_FG)){const y=GEMS[i].py;i=GEMS.findIndex(G=>G.st==='pyrite'&&G.py===y);window.LP_FG=1;setTimeout(()=>dispatchEvent(new Event('lpfg')),0)}else{if(c!=='gold')setTimeout(()=>dispatchEvent(new Event('lpfg')),0);window.LP_FG=0}}else if(t!=='pyrite')window.LP_FG=0;if(t==='cesium'&&c!=='cesium'){if((GEMS[gi]||{}).k!=='sug')i=GEMS.findIndex(G=>G.k==='sug');setTimeout(()=>dispatchEvent(new Event('lpfg')),0)}}if(LP_SHAPE==='heart'&&!/^ruby(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';if(LP_SHAPE==='kimbap'&&!/^benitoite(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';{const G0=GEMS[i],p=LP_SHAPE==='raw'?/^(ruby|sapphire|benitoite)$/.test(G0.st)&&'x'+G0.k:/^(ruby|sapphire|benitoite)raw$/.test(G0.st)&&G0.k.slice(1);if(p)i=GEMS.findIndex(G=>G.k===p)}
+ function setGem(i){if(window.LP_APR){/* b1591 만우절: 금을 누르면 황철석 (과산) */const t=GEMS[i].st,c=(GEMS[gi]||{}).st;if(t==='gold'){if(c!=='gold'&&!(c==='pyrite'&&window.LP_FG)){const y=GEMS[i].py;i=GEMS.findIndex(G=>G.st==='pyrite'&&G.py===y);window.LP_FG=1;setTimeout(()=>dispatchEvent(new Event('lpfg')),0)}else{if(c!=='gold')setTimeout(()=>dispatchEvent(new Event('lpfg')),0);window.LP_FG=0}}else if(t!=='pyrite')window.LP_FG=0;if(t==='cesium'&&c!=='cesium'){if((GEMS[gi]||{}).k!=='sug')i=GEMS.findIndex(G=>G.k==='sug');setTimeout(()=>dispatchEvent(new Event('lpfg')),0)}if(window.LP_FPW)LP_FPW(t==='platinum'?(c!=='platinum'?1:window.LP_FPN?1-LP_FPS:LP_FPS):window.LP_FPS,t==='platinum'&&(c!=='platinum'||window.LP_FPN));window.LP_FPN=0}if(LP_SHAPE==='heart'&&!/^ruby(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';if(LP_SHAPE==='kimbap'&&!/^benitoite(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';{const G0=GEMS[i],p=LP_SHAPE==='raw'?/^(ruby|sapphire|benitoite)$/.test(G0.st)&&'x'+G0.k:/^(ruby|sapphire|benitoite)raw$/.test(G0.st)&&G0.k.slice(1);if(p)i=GEMS.findIndex(G=>G.k===p)}
    {const h=G0=>{const GG=GEMS[i],c=(GG.shades&&!(GG.st==='beryl'&&LP_SHAPE==='raw')?GG.shades[LP_SHADE]:{c:lt==='bulb'&&GG.cw||GG.c}).c.slice(1),q=[0,2,4].map(k=>parseInt(c.substr(k,2),16)),m=(f,b)=>'#'+q.map((v,k)=>Math.round(v*f+b[k]*(1-f)).toString(16).padStart(2,'0')).join('');const M=document.querySelector('main').style;M.setProperty('--lpA',m(.3,[14,12,18]));M.setProperty('--lpB',m(.11,[14,12,20]));
      const [r,gg,b]=q.map(v=>v/255),mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),L=(mx+mn)/2,D=mx-mn,S0=D?D/(1-Math.abs(2*L-1)):0;let H=0;if(D){H=mx===r?((gg-b)/D)%6:mx===gg?(b-r)/D+2:(r-gg)/D+4;H*=60;if(H<0)H+=360}
      const hsl=(l,sm)=>`hsl(${H.toFixed(0)} ${(Math.min(1,S0)*sm*100).toFixed(0)}% ${(l*100).toFixed(0)}%)`;M.setProperty('--pink',hsl(.78,.9));M.setProperty('--lpT',hsl(.6,1));M.setProperty('--lpP',hsl(.9,.75));
@@ -4242,10 +4250,64 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 </script><script>/* LPFOOL (b1591, 만우절, 과산 「금 클릭하면 황철석 뜨게」): 바꿔치기는 setGem 맨 앞에서 하고 여기는 알림만. 황철석이 뜬 채로 금을 한 번 더 누르면 진짜 금. LP_FG = 속은 상태 */
 (function(){if(!window.LP_APR)return;let tm=0;
 const w=(k,e,j)=>window.LP_JA?j:(()=>{try{return LP_GET().EN}catch(e){return false}})()?e:k;
-const MS={pyrite:()=>window.LP_FG&&w('금인 줄 알았죠?','Thought it was gold?','金だと思いましたか？'),gold:()=>w('이번엔 진짜 금이에요. 아마도요.','This one is real gold. Probably.','今度は本物の金です。たぶん。'),sug:()=>w('수은이 있으면 수금도 있는 법!','If there is water-silver, there is water-gold!','水銀があれば水金もある！'),cesium:()=>w('이번엔 진짜 세슘이에요. 깨지 마세요.','This one is real caesium. Do not break it.','今度は本物のセシウムです。割らないでください。')};
+const MS={pyrite:()=>window.LP_FG&&w('금인 줄 알았죠?','Thought it was gold?','金だと思いましたか？'),gold:()=>w('이번엔 진짜 금이에요. 아마도요.','This one is real gold. Probably.','今度は本物の金です。たぶん。'),platinum:()=>window.LP_FPS?w('백금 맞아요. 진짜예요.','Yes, this is platinum. Really.','プラチナですよ。本当です。'):w('이번엔 진짜 백금이에요. 페인트 냄새 안 나죠?','This one is real platinum. No paint smell, right?','今度は本物のプラチナです。ペンキのにおい、しませんよね？'),sug:()=>w('수은이 있으면 수금도 있는 법!','If there is water-silver, there is water-gold!','水銀があれば水金もある！'),cesium:()=>w('이번엔 진짜 세슘이에요. 깨지 마세요.','This one is real caesium. Do not break it.','今度は本物のセシウムです。割らないでください。')};
 const say=()=>{const H=document.documentElement,m=document.getElementById('lpWmMsg');let G;try{const Q=LP_GET();G=Q.GEMS[Q.gi]}catch(e){return}const f=MS[G.k==='sug'?'sug':G.st],x=f&&f();if(!m||!x)return;if(document.hidden||H.classList.contains('lpCutOn')){tm=setTimeout(say,700);return}
  m.textContent=x;m.hidden=false;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),2800)};
 addEventListener('lpfg',()=>{clearTimeout(tm);tm=setTimeout(say,600)});
+})();
+</script><script>/* LPWHITE (b1593, 만우절, 과산 「백금 누르면 하얀색 페인트 칠해진 금, 포스트잇에 Pt 쓰고 원소큐브(Au) 정면에 붙이기」): 금 모듈을 한 번 더 만들되 셰이더 글만 바꿔서 흰 페인트를 입힘(loupe_gold.js는 그대로). 큐브에는 포스트잇을 한 장 더 그림 */
+(function(){if(!window.LP_APR)return;
+const PAINT=`
+ {/* 흰 페인트: 덜 칠한 자리와 벗겨진 데로 금이 보임 */
+  float th=.72*noise3(p*2.1+4.)+.28*noise3(p*9.3),cv=smoothstep(.29,.315,th),sh=1.;
+  if(single==0){cv=smoothstep(.315,.335,th);cv*=1.-.9*smoothstep(.80,.90,noise3(p*17.));}
+  if(single==1){vec3 q=abs(p)/.715;float hi=max(q.x,max(q.y,q.z)),lo=min(q.x,min(q.y,q.z)),md=q.x+q.y+q.z-hi-lo;
+   cv=1.-smoothstep(.93,.985,md+.09*(noise3(p*11.)-.5))*step(.47,noise3(p*5.3+2.));cv*=smoothstep(.20,.215,th);if(kind>.5)cv=0.;
+   if(p.z>.66&&n.z>.5){vec2 u=p.xy-vec2(.005,-.02);u=vec2(u.x*.9962+u.y*.0872,-u.x*.0872+u.y*.9962);float dn=.5-.5*u.y/.45,wd=.015+.10*clamp(dn,0.,1.);vec2 k=abs(u-vec2(.02,-.03)*clamp(dn,0.,1.))-.45;sh=1.-(.62-.2*clamp(dn,0.,1.))*(1.-smoothstep(-wd,wd,max(k.x,k.y)));}}
+  if(single==2)cv=smoothstep(.335,.36,th)*(1.-.85*smoothstep(.74,.80,noise3(p*13.)));
+  vec3 pn=normalize(mix(n,nn,single==2?.30:.22)+.05*(vec3(noise3(p*vec3(5.,60.,60.)),noise3(p*vec3(6.,55.,55.)+9.),0.)-.5));
+  float pf=pow(1.-sat(dot(ray,pn)),5.);vec3 ir=gallery(room*pn,.8,lightingID),gl=gallery(room*reflect(-ray,pn),.10,lightingID);
+  vec3 wh=vec3(.93,.925,.90)*(.20+.62*sat(dot(room*pn,normalize(vec3(-.45,.87,.48))))+.34*ir)*pow(ao,1.25)+gl*(.035+.45*pf);
+  lin=mix(lin,wh,cv)*sh;}
+ float lum=`;
+const VS=`#version 300 es
+layout(location=0) in vec2 a;uniform mat3 model;uniform vec3 eye;uniform float zoom;uniform vec2 asp;out vec2 uv;out vec3 nr;
+void main(){uv=a*.5+.5;float k=1.-uv.y,cu=.21*pow(k,2.6)+.018*a.x*a.x*k;vec2 b=a*.45;b.y+=.055*pow(k,3.);float c=.9962,s=.0872;
+ vec3 P=vec3(b.x*c-b.y*s+.005,b.x*s+b.y*c-.02,.722+cu);float dz=.21*2.6*pow(k,1.6)/.9;nr=normalize(vec3(-.04*a.x*k,dz,1.));
+ vec3 p=model*P-eye;gl_Position=vec4(p.xy*zoom*asp,-1.38*p.z-8.5,-p.z);}`;
+const FS=`#version 300 es
+precision highp float;in vec2 uv;in vec3 nr;uniform mat3 room;uniform sampler2D ink;uniform int wire;uniform float tn;out vec4 o;
+void main(){vec3 n=normalize(nr);if(!gl_FrontFacing)n=-n;float d=clamp(dot(room*n,normalize(vec3(-.45,.87,.48))),0.,1.);
+ vec3 c=vec3(1.,.90,.34);if(gl_FrontFacing){vec4 k=texture(ink,vec2(uv.x,1.-uv.y));c=mix(c,vec3(.045,.05,.085),k.a);c*=1.-.07*smoothstep(.80,1.,uv.y);}else c*=.82;
+ if(wire==1)c=vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.,.97,.9);vec3 t=tn==1.?vec3(.84,.95,1.16):tn==2.?vec3(1.12,.92,.74):vec3(1.);o=vec4(pow(c*t*(.74+.40*d),vec3(.80)),1.);}`;
+function ink(){const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=30;
+ const L=f=>{x.beginPath();f();x.stroke()};/* 매직으로 급하게 쓴 Pt */
+ L(()=>{x.moveTo(132,118);x.quadraticCurveTo(122,250,138,398)});L(()=>{x.moveTo(98,138);x.bezierCurveTo(190,78,292,112,272,188);x.bezierCurveTo(256,250,190,268,134,262)});
+ L(()=>{x.moveTo(362,160);x.bezierCurveTo(350,250,346,320,358,362);x.bezierCurveTo(368,394,404,392,426,366)});L(()=>{x.moveTo(298,240);x.quadraticCurveTo(360,226,428,232)});
+ return c}
+window.LP_FPG=function(g){
+ const loc={},sS=g.shaderSource,gL=g.getUniformLocation;let M,hit=0;
+ g.shaderSource=function(h,t){const a='\n float lum=';if(t.includes('vec3 pigment=')&&t.split(a).length===2){t=t.replace(a,()=>PAINT);hit=1}return sS.call(g,h,t)};
+ g.getUniformLocation=function(P,k){const l=gL.call(g,P,k);if(l&&(k==='eye'||k==='zoom'||k==='room'))loc[k]=l;return l};
+ try{M=window.LP_GLD(g)}finally{delete g.shaderSource;delete g.getUniformLocation}
+ if(!hit)console.warn('LPWHITE: shader not patched');
+ const P=g.createProgram();for(const [k,t] of [[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const h=g.createShader(k);g.shaderSource(h,t);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(P,h)}
+ g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));
+ const U={};for(const k of ['model','eye','zoom','asp','room','ink','wire','tn'])U[k]=g.getUniformLocation(P,k);
+ const N=20,v=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=(a,b)=>v.push(2*a/N-1,2*b/N-1);q(i,j);q(i+1,j);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i,j+1)}
+ const ab=g.getParameter(g.ARRAY_BUFFER_BINDING),A=g.createVertexArray();g.bindVertexArray(A);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,ab);
+ const at=g.getParameter(g.ACTIVE_TEXTURE);g.activeTexture(g.TEXTURE5);const t0=g.getParameter(g.TEXTURE_BINDING_2D),T=g.createTexture();g.bindTexture(g.TEXTURE_2D,T);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,ink());g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.bindTexture(g.TEXTURE_2D,t0);g.activeTexture(at);
+ return {draw(o){if(o.id!==1)return M.draw(o);
+  let E,Z,R;const f3=g.uniform3fv,f1=g.uniform1f,m3=g.uniformMatrix3fv;
+  g.uniform3fv=function(l,x){if(l===loc.eye)E=x;return f3.call(g,l,x)};g.uniform1f=function(l,x){if(l===loc.zoom)Z=x;return f1.call(g,l,x)};g.uniformMatrix3fv=function(l,t,x){if(l===loc.room)R=x;return m3.call(g,l,t,x)};
+  let r;try{r=M.draw(o)}finally{delete g.uniform3fv;delete g.uniform1f;delete g.uniformMatrix3fv}
+  if(!E||!R)return r;
+  const p0=g.getParameter(g.CURRENT_PROGRAM),cf=g.isEnabled(g.CULL_FACE),a0=g.getParameter(g.ACTIVE_TEXTURE);g.useProgram(P);g.disable(g.CULL_FACE);g.enable(g.DEPTH_TEST);g.activeTexture(g.TEXTURE5);const b0=g.getParameter(g.TEXTURE_BINDING_2D);g.bindTexture(g.TEXTURE_2D,T);g.bindVertexArray(A);
+  g.uniformMatrix3fv(U.model,false,o.R);g.uniformMatrix3fv(U.room,false,R);g.uniform3fv(U.eye,E);g.uniform1f(U.zoom,Z);g.uniform2fv(U.asp,o.asp);g.uniform1i(U.ink,5);g.uniform1i(U.wire,o.wire?1:0);g.uniform1f(U.tn,o.preset||0);
+  g.drawArrays(g.TRIANGLES,0,v.length/2);g.bindVertexArray(null);g.bindTexture(g.TEXTURE_2D,b0);g.activeTexture(a0);if(cf)g.enable(g.CULL_FACE);g.useProgram(p0);return r}}};
+/* 저울은 못 속임 */
+const dn=()=>{if(!window.LP_FPS||document.querySelector('main').dataset.st!=='platinum')return;const e=document.getElementById('gDn'),t=window.LP_JA?'19.3 g/cm³（はかりの故障）':document.documentElement.lang==='en'||(()=>{try{return LP_GET().EN}catch(x){return false}})()?'19.3 g/cm³ (broken scale)':'19.3 g/cm³ (저울 고장)';if(e&&e.textContent!==t)e.textContent=t};
+addEventListener('lpgem',()=>{setTimeout(dn,0);setTimeout(dn,80);setTimeout(dn,500)});
 })();
 </script><script>/* LPPIX (b1452, 만우절, 과산 「픽셀 돌」): 픽셀 돌을 고른 채로 칩을 또 누르면 한 덩이씩 캐짐. 여섯 번째에 다 캐고 다시 생김. LP_PIX = {h: 깨진 단계, y: 통통 튀는 높이} */
 (function(){if(!window.LP_APR)return;
