@@ -1232,7 +1232,7 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=OV?false:(W<=720|
  if(nm){x.save();x.textAlign='center';x.textBaseline='middle';const fit=(s0,F)=>{const ff="'"+F+"',OvAW,system-ui,sans-serif",sp=F===FM.diamond?.5:F===FM.kyawthuite?.42:0,ls=v=>{try{x.letterSpacing=(sp*v)+'px'}catch(e){}};let fs=Math.min(H*.3,W*.25);x.font='400 '+fs+'px '+ff;ls(fs);const w=x.measureText(s0).width;if(w>W*.86){fs*=W*.86/w;x.font='400 '+fs+'px '+ff;ls(fs)}return fs};
   if(!RM){mxC+=(mxT-mxC)*.025;myC+=(myT-myC)*.025}const e=RM?9:t-nmT,k=Math.min(1,Math.max(0,e/.9)),ez=k*k*(3-2*k),bx=cx-px0*.3+mxC*W*.07,by=cy-py0*.3+myC*H*.07;
   if(oldNm&&k<1){const fs=fit(oldNm,oldF);nameDraw(oldNm,oldF,fs,bx,by-fs*.12*ez,.045*(1-ez))}
-  {const fs=fit(nm,FN);nameDraw(nm,FN,fs,bx,by+fs*.12*(1-ez),.045*ez)}x.restore()}
+  {const fs=fit(nm,FN);if(window.LP_OSN&&!OV&&st==='osmium'){/* b1594 만우절: 글자도 무게를 못 견딤 */const w=x.measureText(nm).width;let q=0;[...nm].forEach((ch,i)=>{const cw=x.measureText(ch).width,[dy,ro]=LP_OSN(i,H);x.save();x.translate(bx-w/2+q+cw/2,by+dy);x.rotate(ro);nameDraw(ch,FN,fs,0,0,.045*ez);x.restore();q+=cw})}else nameDraw(nm,FN,fs,bx,by+fs*.12*(1-ez),.045*ez)}x.restore()}
  // 사선 빛 훑기
  {const u=((t%9)/9)*(W+H*.6)-H*.3,g=x.createLinearGradient(u-160,0,u+160,0);g.addColorStop(0,c(0));g.addColorStop(.5,c(.045));g.addColorStop(1,c(0));x.save();x.transform(1,0,-.45,1,H*.225,0);x.fillStyle=g;x.fillRect(u-160,0,320,H);x.restore()}
  // 뒤층 조각
@@ -1240,7 +1240,7 @@ function draw(now){const t=now/1000,S=Math.min(W,H)/800+.25,ph=OV?false:(W<=720|
  // 보석 뒤 빛 번짐 + 무늬
  {const g=x.createRadialGradient(cx,cy,0,cx,cy,Rr*1.25);g.addColorStop(0,c(.14));g.addColorStop(.6,c(.04));g.addColorStop(1,c(0));x.fillStyle=g;x.fillRect(cx-Rr*1.3,cy-Rr*1.3,Rr*2.6,Rr*2.6);}
  // 결정계 와이어프레임 (보석과 같이 돎)
- if(G0||SY==='amo'){x.save();x.translate(cx,cy);const s=Rr*.62,P=p=>{const X=Rm[0]*p[0]+Rm[3]*p[1]+Rm[6]*p[2],Y=Rm[1]*p[0]+Rm[4]*p[1]+Rm[7]*p[2],Z=Rm[2]*p[0]+Rm[5]*p[1]+Rm[8]*p[2],f=1/(1-Z*.12);return [X*s*f,-Y*s*f,Z]};
+ if(G0||SY==='amo'){x.save();x.translate(cx,cy+(OV?0:window.LP_OSY||0));const s=Rr*.62,P=p=>{const X=Rm[0]*p[0]+Rm[3]*p[1]+Rm[6]*p[2],Y=Rm[1]*p[0]+Rm[4]*p[1]+Rm[7]*p[2],Z=Rm[2]*p[0]+Rm[5]*p[1]+Rm[8]*p[2],f=1/(1-Z*.12);return [X*s*f,-Y*s*f,Z]};
   x.lineWidth=1;
   if(SY==='amo'){for(let k=0;k<3;k++){x.beginPath();for(let i=0;i<=64;i++){const a=i*TAU/64,p=k===0?[Math.cos(a)*1.4,0,Math.sin(a)*1.4]:k===1?[Math.cos(a)*1.4,Math.sin(a)*1.4,0]:[0,Math.cos(a)*1.4,Math.sin(a)*1.4],q=P(p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.strokeStyle=c(.16);x.stroke()}}
   else{const V=G0.v.map(P);for(const [i,j] of G0.e){x.beginPath();x.moveTo(V[i][0],V[i][1]);x.lineTo(V[j][0],V[j][1]);x.strokeStyle=c(.12+.1*Math.max(0,(V[i][2]+V[j][2])*.5));x.stroke()}
@@ -4308,6 +4308,45 @@ window.LP_FPG=function(g){
 /* 저울은 못 속임 */
 const dn=()=>{if(!window.LP_FPS||document.querySelector('main').dataset.st!=='platinum')return;const e=document.getElementById('gDn'),t=window.LP_JA?'19.3 g/cm³（はかりの故障）':document.documentElement.lang==='en'||(()=>{try{return LP_GET().EN}catch(x){return false}})()?'19.3 g/cm³ (broken scale)':'19.3 g/cm³ (저울 고장)';if(e&&e.textContent!==t)e.textContent=t};
 addEventListener('lpgem',()=>{setTimeout(dn,0);setTimeout(dn,80);setTimeout(dn,500)});
+})();
+</script><style>#lpOsB{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:max-content;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:3;padding:7px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--pink) 55%,transparent);background:color-mix(in srgb,var(--pink) 16%,#15121acc);color:#fff;font:600 13px system-ui,sans-serif;white-space:nowrap}#lpOsB[hidden],#lpOsT[hidden]{display:none}#lpOsB:hover{background:color-mix(in srgb,var(--pink) 30%,#15121acc)}#lpOsB:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#lpOsT{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:max-content;max-width:86vw;text-align:center;color:#fff;font:600 19px/1.5 system-ui,sans-serif;word-break:keep-all;pointer-events:none}#lpOsT small{display:block;margin-top:4px;font:500 13px/1.5 system-ui,sans-serif;color:#ffffffb8}
+html.lpOsD main[data-st=osmium] footer .controls{transform-origin:12% 50%;rotate:2.2deg;translate:0 7px;transition:rotate .5s cubic-bezier(.3,2.2,.5,1),translate .5s}main[data-st=osmium] footer .controls{transition:rotate .8s,translate .8s}</style><script>/* LPHEAVY (b1594, 만우절, 과산 「오스뮴 누르면 오스뮴이 너무 무거워서 땅으로 꺼지게」, 글자까지 떨어지는 것과 「중력을 꺼야 볼 수 있음」은 과산이 챗지피티와 나눈 이야기): 1.3초 멀쩡 → 삐걱 → 추락. 떨어진 뒤 각도 · 모양 · 조명을 누르면 위에서 다시 떨어짐. 「중력 끄기」를 눌러야 떠오름.
+   S: '' 없음 · wait · creak · fall · gone · rise · float */
+(function(){if(!window.LP_APR)return;
+const $=i=>document.getElementById(i),M=document.querySelector('main'),H=document.documentElement,JA=!!window.LP_JA,EN=!JA&&(()=>{try{return LP_GET().EN}catch(e){return false}})(),w=(k,e,j)=>EN?e:JA?j:k,is=()=>M.dataset.st==='osmium',RM=()=>H.classList.contains('lpRM')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const can=$('stone'),bar=document.querySelector('.lp-bar');if(!can||!bar)return;
+const B=document.createElement('button');B.id='lpOsB';B.type='button';B.hidden=true;bar.prepend(B);
+const T=document.createElement('div');T.id='lpOsT';T.hidden=true;T.setAttribute('role','status');M.append(T);
+let S='',t0=0,y=0,y0=0,v=0,raf=0,tm=0,n=0,last=0,hit=false,lt=-1,up=0;
+const put=()=>{can.style.translate=y?'0 '+y.toFixed(1)+'px':'';const c=$('lpCau');if(c)c.style.translate=can.style.translate;window.LP_OSY=y};
+/* 글자: 돌이 떨어진 뒤 가운데부터 하나씩 */
+window.LP_OSN=null;const letters=(i,h)=>{if(lt<0)return [0,0];if(up){const k=Math.min(1,(performance.now()-up)/1500),e=1-Math.pow(1-k,3);return [(1-e)*h,(1-e)*(i%2?.5:-.6)]}const t=(performance.now()-lt)/1000-[.34,.12,.0,.06,.2,.46][i%6];if(t<0)return [0,0];const g=Math.min(.35,t),c=Math.sin(Math.min(1,t/.35)*1.57)*(i%2?.16:-.2);return t<.35?[g*14,c]:[5+1300*(t-.35)*(t-.35),c+(t-.35)*(i%2?.9:-1.1)]};
+const thud=z=>{try{window.LPSND_cut&&LPSND_cut(4,z)}catch(e){}};
+const shake=a=>{if(!RM())M.animate([{translate:'0 0'},{translate:`0 ${a}px`},{translate:`${-a*.4}px ${-a*.6}px`},{translate:`${a*.3}px ${a*.35}px`},{translate:'0 0'}],{duration:380,easing:'ease-out'})};
+const lab=()=>{B.textContent=S==='float'||S==='rise'?w('중력 켜기','Turn gravity on','重力をオンにする'):w('중력 끄기','Turn gravity off','重力をオフにする')};
+const gone=()=>{S='gone';n++;y=innerHeight*1.25;put();T.innerHTML='';T.append(n>1?w('또 떨어졌습니다.','It fell again.','また落ちました。'):w('오스뮴이 너무 무겁습니다.','The osmium is too heavy.','オスミウムが重すぎます。'));const q=document.createElement('small');q.textContent=n>1?w('지금까지 '+n+'번 떨어졌어요.','That makes '+n+' falls so far.','これで'+n+'回目です。'):w('관찰하려면 중력을 꺼 주세요.','Turn gravity off to take a look.','観察するには重力を切ってください。');T.append(q);T.hidden=false;B.hidden=false;lab();dn()};
+const dn=()=>{const e=$('gDn'),x=w(' (너무 무거움)',' (too heavy)','（重すぎ）');if(e&&is()&&!e.textContent.includes(x))e.textContent+=x};
+const step=now=>{raf=0;if(!is()){off();return}const d=Math.min(.05,(now-last)/1000||.016);last=now;const h=innerHeight;
+ if(S==='creak'){const t=(now-t0)/1000;y=t<.55?Math.sin(t*46)*2.2+t*26:y;put();if(t>=.55){S='fall';v=0;hit=false;lt=performance.now()+120;up=0}}
+ else if(S==='fall'){v+=3400*d;y+=v*d;put();if(!hit&&y>h*.34){hit=true;H.classList.add('lpOsD');thud(.8);shake(7)}if(y>h*1.15){gone();setTimeout(()=>{if(S==='gone'){thud(1);shake(12)}},420);return}}
+ else if(S==='rise'){const k=Math.min(1,(now-t0)/1700),e=1-Math.pow(1-k,3);y=y0*(1-e);put();if(k>=1){S='float';t0=now}}
+ else if(S==='float'){y=Math.sin((now-t0)/1000*1.3)*7;put()}
+ else return;
+ raf=requestAnimationFrame(step)};
+const go=()=>{last=performance.now();if(!raf)raf=requestAnimationFrame(step)};
+const drop=top=>{clearTimeout(tm);tm=0;T.hidden=true;B.hidden=true;window.LP_OSN=letters;if(RM()){lt=-1e9;up=0;H.classList.add('lpOsD');gone();return}if(top){S='fall';y=-innerHeight*.95;v=0;hit=false;put()}else{S='creak';y=0;t0=performance.now();try{window.LPSND_dig&&LPSND_dig()}catch(e){}}go()};
+const rise=()=>{T.hidden=true;up=performance.now();H.classList.remove('lpOsD');y0=innerHeight*1.1;y=RM()?0:y0;S=RM()?'float0':'rise';t0=performance.now();put();B.hidden=false;lab();if(RM()){S='float';B.textContent=w('중력 켜기','Turn gravity on','重力をオンにする');window.LP_OSN=null;return}go();
+ const m=$('lpWmMsg');if(m)setTimeout(()=>{if(S!=='rise'&&S!=='float')return;m.textContent=w('중력을 꺼야 볼 수 있는 유일한 원소예요.','The only element you can view with gravity off.','重力を切らないと見られない唯一の元素です。');m.hidden=false;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),3000)},900)};
+function off(){clearTimeout(tm);tm=0;if(raf)cancelAnimationFrame(raf);raf=0;if(!S)return;S='';n=0;y=0;lt=-1;up=0;put();window.LP_OSN=null;T.hidden=B.hidden=true;H.classList.remove('lpOsD')}
+const ready=()=>{const l=$('pyLd');return (!l||l.hidden)&&!document.hidden&&!H.classList.contains('lpCutOn')&&!H.classList.contains('lpNyOn')&&!H.classList.contains('lpNy')};
+const wait=()=>{tm=0;if(!is())return off();if(!ready()){tm=setTimeout(wait,300);return}tm=setTimeout(()=>{tm=0;if(!is())return off();if(!ready())return wait();drop(false)},1300)};
+const again=()=>{if(S==='gone'&&!RM())drop(true)};
+const chk=()=>{if(!is())return off();if(!S){S='wait';wait();return}if(S==='gone')again();if(S!=='wait'&&S!=='creak')setTimeout(dn,60)};
+addEventListener('lpgem',()=>setTimeout(chk,0));setTimeout(chk,900);
+B.onclick=()=>{if(S==='gone')rise();else if(S==='float'||S==='rise'){y=0;lt=-1;up=0;drop(false)}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!is())return;
+ if(b.matches('[data-k=osmium]')&&S==='float'){lt=-1;up=0;y=0;setTimeout(()=>drop(false),30)}else if(b.matches('footer .view button'))setTimeout(again,0)},true);
 })();
 </script><script>/* LPPIX (b1452, 만우절, 과산 「픽셀 돌」): 픽셀 돌을 고른 채로 칩을 또 누르면 한 덩이씩 캐짐. 여섯 번째에 다 캐고 다시 생김. LP_PIX = {h: 깨진 단계, y: 통통 튀는 높이} */
 (function(){if(!window.LP_APR)return;
