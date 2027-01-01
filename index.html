@@ -911,7 +911,7 @@ void main(){
   window.LP_BCS=0;window.LP_BCW=(v,say)=>{if(say)setTimeout(()=>dispatchEvent(new Event('lpfg')),0);if(v===LP_BCS)return;const a=KP[LP_BCS],b=KP[v];a.m=LP_XM.copper;a.l=LP_XL.copper;LP_X.copper=b.x;LP_XM.copper=b.m;LP_XL.copper=b.l;if(!b.m)delete LP_XM.copper;LP_BCS=v;LP_XC='';for(const [G,d,de] of GP){G.d=v?D[0]:d;G.de=v?D[1]:de}};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-k=copper]');window.LP_BCN=b&&document.querySelector('main').dataset.st==='copper'?1:0},true)}
  if(window.LP_APR){/* b1606 만우절: 소금 = 小금 (과산 「5픽셀 금큐브(사실상 25칸)」). 구리와 같은 방식으로 소금 자리를 바꿔 끼움. LP_SGS 1 = 작은 금 */const J=window.LP_JA,w=(k,e,j)=>EN?e:J?j:k,
-  F={f:'',fn:'LP_SGC',hk:[''],sh:[''],nm:[w('작은 금 큐브','A very small gold cube','小さな金のキューブ')],fac:[w('25칸','25 squares','25マス')],tx:[''],P:[[[-14,11,0,37],[0,90,0,37],[-90,0,0,37],[180,0,0,37],[0,0,0,37]]],z:()=>1},
+  F={f:'',fn:'LP_SGC',hk:[''],sh:[''],nm:[w('작은 금 큐브','A very small gold cube','小さな金のキューブ')],fac:[w('25칸','25 squares','25マス')],tx:[''],P:[[[0,0,0,37],[0,90,0,37],[-90,0,0,37],[180,0,0,37],[0,0,0,37]]],z:()=>1},
   D=[w('작을 소(小), 쇠 금(金). 그래서 소금이에요. 가로 5픽셀, 세로 5픽셀이라 전부 합쳐도 25칸이에요. 안 보이면 끝까지 확대하거나 확대경을 대 보세요. 그래도 소금이랑 금은 닮은 데가 있어요. 둘 다 입방정계라서 결정이 네모나게 자랄 수 있어요. 소금을 한 번 더 누르면 짠 게 나와요.','',J?'韓国語で塩は「ソグム」、漢字の「小金」も「ソグム」と読みます。だから小さな金です。縦5ピクセル、横5ピクセルで、全部で25マスしかありません。見えないときは、いっぱいまで拡大するか、ルーペを当ててください。塩と金はどちらも立方晶系です。塩をもう一度押すと、しょっぱいほうが出ます。':''),'In Korean, salt is 「sogeum」, which also sounds like 小金, 「small gold」. So here it is: 5 pixels wide, 5 pixels tall, 25 squares in total. If you cannot see it, zoom all the way in or use the magnifier. Salt and gold do have something in common, as both are cubic. Press Halite again for the salty one.'],
   KP=[{x:LP_X.halite},{x:F}],GP=GEMS.filter(G=>G.st==='halite').map(G=>[G,G.d,G.de,G.f]);
   window.LP_SGS=0;window.LP_SGW=(v,say)=>{if(say)setTimeout(()=>dispatchEvent(new Event('lpfg')),0);if(v===LP_SGS)return;const a=KP[LP_SGS],b=KP[v];a.m=LP_XM.halite;a.l=LP_XL.halite;LP_X.halite=b.x;LP_XM.halite=b.m;LP_XL.halite=b.l;if(!b.m)delete LP_XM.halite;LP_SGS=v;LP_XC='';LP_XS=0;scale=1;for(const [G,d,de,f] of GP){G.d=v?D[0]:d;G.de=v?D[1]:de;G.f=v?'Au':f}};
@@ -4404,13 +4404,14 @@ const VS=`#version 300 es
 uniform vec2 asp,sh;uniform float h;out vec2 q;void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c*.5+.5;gl_Position=vec4((c*h+sh)*asp,0.,1.);}`;
 const FS=`#version 300 es
 precision highp float;in vec2 q;uniform mat3 m;uniform vec3 L;uniform int wire;out vec4 o;
-float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,17.7)))*9173.1);}
 void main(){vec2 k=clamp(floor(q*5.),0.,4.),s=(k-2.)*.4;vec3 a=vec3(s,4.)*m,d=vec3(0.,0.,-1.)*m;d+=step(abs(d),vec3(1e-4))*1e-4;
  vec3 t0=(-1.-a)/d,t1=(1.-a)/d,n=min(t0,t1),f=max(t0,t1);float e=max(n.x,max(n.y,n.z)),x=min(f.x,min(f.y,f.z));if(e>x)discard;
- vec3 N=(n.x>=e?vec3(-sign(d.x),0.,0.):n.y>=e?vec3(0.,-sign(d.y),0.):vec3(0.,0.,-sign(d.z))),P=a+d*e;N=normalize(m*normalize(N+P*.22));
- float g=max(0.,dot(N,L)),r=pow(max(0.,dot(reflect(vec3(0.,0.,-1.),N),L)),5.),v=.16+.58*g+.75*r+.14*(hs(k)-.5);
- vec3 c=mix(vec3(.34,.17,.02),vec3(.98,.70,.14),smoothstep(.0,.72,v));c=mix(c,vec3(1.,.96,.66),smoothstep(.78,1.25,v));
- if(wire==1)c=mod(k.x+k.y,2.)<.5?vec3(1.,.8,.3):vec3(.45,.3,.05);o=vec4(c,1.);}`;
+ /* b1607: 과산이 준 색과 배치 그대로. 정면에서 똑같이 보이고, 돌리면 면마다 같은 무늬를 면 좌표로 찾음 */
+ vec3 N,P=a+d*e;vec2 u;if(n.z>=e){N=vec3(0.,0.,-sign(d.z));u=vec2(P.x*N.z,P.y);}else if(n.x>=e){N=vec3(-sign(d.x),0.,0.);u=vec2(-P.z*N.x,P.y);}else{N=vec3(0.,-sign(d.y),0.);u=vec2(P.x,-P.z*N.y);}
+ ivec2 t=ivec2(clamp(floor((u+1.)*2.5),0.,4.));vec3 c=vec3(0.8588,0.6784,0.1961);if(t==ivec2(2,2))c=vec3(0.9373,0.7765,0.3255);if(t.x==0||t.y==4)c=vec3(1.0000,0.9020,0.5412);if(t.x==4||t.y==0)c=vec3(0.6510,0.4863,0.0863);
+ if(abs(N.z)<.5)c*=.80+.24*max(0.,dot(normalize(m*N),L));
+ if(wire==1)c=mod(k.x+k.y,2.)<.5?vec3(1.,.8,.3):vec3(.45,.3,.05);
+ vec2 w=fwidth(q*5.),z=fract(q*5.);if(w.x<.13&&((z.x<w.x&&k.x>0.)||(z.y<w.y&&k.y>0.)))c*=.80;o=vec4(c,1.);}`;
 window.LP_SGC=function(g){
  const P=g.createProgram();for(const [k,t] of [[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const h=g.createShader(k);g.shaderSource(h,t);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(P,h)}
  g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));const U={};for(const k of ['asp','h','m','L','wire','sh'])U[k]=g.getUniformLocation(P,k);const A=g.createVertexArray();
