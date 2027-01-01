@@ -4594,16 +4594,16 @@ addEventListener('lpgem',()=>{inf();setTimeout(inf,0);setTimeout(inf,80);setTime
 (function(){const M=document.querySelector('main'),D=document.getElementById('gDesc');if(!M||!D)return;
 const f=()=>{const o=document.getElementById('lpTmi');if(M.dataset.st!=='bismuth'){o&&o.remove();return}if(o)return;let en=false;try{en=LP_GET().EN}catch(e){}const s=document.createElement('span');s.id='lpTmi';s.textContent=' '+(window.LP_JA?'（Gwasan TMI：ビスマスには本気です。）':en?'(Gwasan TMI: dead serious about bismuth.)':'(Gwasan TMI: 비스무트에 진심이다.)');D.appendChild(s);dispatchEvent(new Event('resize'))};
 addEventListener('lpgem',()=>{f();setTimeout(f,80)});setTimeout(f,1200)})();
-</script><style>#lpSad{display:block;margin-top:.45em}.info #gMk{display:block;box-sizing:border-box;width:0;min-width:100%;white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.45}@media (min-width:721px){.info{min-width:190px}}</style><script>/* b1637: 보석마다 만든 이(아이디어: 과산). 근거 = 모듈 머리말·업데이트 내역·인수인계 문서. 새 보석은 기본이 「과산 × ChatGPT」이니 Claude가 만들었으면 C에, 둘 다면 B에 넣을 것.
+</script><style>#lpInfo dd{white-space:pre-line}#lpSad{display:block;margin-top:.45em}.info #gMk{box-sizing:border-box;width:0;min-width:100%;white-space:pre-line;word-break:keep-all;text-wrap:balance;line-height:1.45}@media (min-width:721px) and (min-aspect-ratio:4/5){.info{min-width:190px}.info #gMk{display:block}}@media (max-width:720px),(max-aspect-ratio:4/5){.info :is(#gMk,#gMkT){display:none!important}}</style><script>/* b1637: 보석마다 만든 이(아이디어: 과산). 근거 = 모듈 머리말·업데이트 내역·인수인계 문서. 새 보석은 기본이 「과산 × ChatGPT」이니 Claude가 만들었으면 C에, 둘 다면 B에 넣을 것.
    + 비스무트 실물 모델에만 한 줄 (문구: 과산) */
 (function(){const M=document.querySelector('main'),K=document.getElementById('gMk'),T=document.getElementById('gMkT'),D=document.getElementById('gDesc');if(!M||!K)return;
 const w=(k,e,j)=>window.LP_JA?j:(()=>{try{return LP_GET().EN}catch(x){return false}})()?e:k;
-const N={G:['과산 × ChatGPT','Gwasan × ChatGPT','Gwasan × ChatGPT'],C:['Claude (아이디어: 과산)','Claude (idea: Gwasan)','Claude（アイデア：Gwasan）'],B:['과산 × ChatGPT × Claude','Gwasan × ChatGPT × Claude','Gwasan × ChatGPT × Claude'],R:['과산 (실물·사진) × Claude (모델링)','Gwasan (crystal, photos) × Claude (model)','Gwasan（実物・写真）× Claude（モデル）']};
+const N={P:['백금 - 챗지피티\n리워크 - 클로드\n피드백(2³⁰번) - Gwasan','Platinum - ChatGPT\nRework - Claude\nFeedback (2³⁰ times) - Gwasan','白金 - ChatGPT\nリワーク - Claude\nフィードバック（2³⁰回）- Gwasan'],G:['과산 × ChatGPT','Gwasan × ChatGPT','Gwasan × ChatGPT'],C:['Claude (아이디어: 과산)','Claude (idea: Gwasan)','Claude（アイデア：Gwasan）'],B:['과산 × ChatGPT × Claude','Gwasan × ChatGPT × Claude','Gwasan × ChatGPT × Claude'],R:['과산 (실물·사진) × Claude (모델링)','Gwasan (crystal, photos) × Claude (model)','Gwasan（実物・写真）× Claude（モデル）']};
 const fm=()=>Math.max(0,[...document.querySelectorAll('#pys button:not(.lpPh)')].findIndex(b=>b.getAttribute('aria-pressed')==='true'));
 const who=()=>{const t=M.dataset.st,f=fm(),h=location.hash;
  if(t==='apatite'||t==='celestine'||t==='tree')return'C';
  if(t==='benitoite')return/-kimbap/.test(h)||document.querySelector('#shp [data-s=kimbap][aria-pressed=true]')?'G':'C';
- if(t==='platinum')return f===0&&!window.LP_FPS?'C':'G';
+ if(t==='platinum')return f===0&&!window.LP_FPS?'P':'G';
  if(t==='ice')return f===4?'C':'G';
  if(t==='iodine')return window.LP_JCS?'C':'G';
  if(t==='cesium')return'B';
