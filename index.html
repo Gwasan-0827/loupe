@@ -934,7 +934,7 @@ void main(){
    if(!window.fetch||!window.ReadableStream){viaTag();return}
    fetch(X0.f).then(async r=>{if(!r.ok)throw Error(r.status);const tot=SZ[X0.f.split('?')[0].split('/').pop()]||0;if(!r.body||!tot){if(t)t.classList.add('ind');return r.text()}const rd=r.body.getReader(),dec=new TextDecoder(),parts=[];let got=0;for(;;){const {done:d,value:v}=await rd.read();if(d)break;got+=v.length;parts.push(dec.decode(v,{stream:true}));prog(Math.min(1,got/tot))}parts.push(dec.decode());return parts.join('')})
     .then(txt=>{prog(1);if(N)N.textContent='100%';setTimeout(()=>{const sc=document.createElement('script');sc.text=txt;document.head.appendChild(sc);done()},30)}).catch(()=>viaTag())}
- function setGem(i){if(LP_SHAPE==='heart'&&!/^ruby(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';if(LP_SHAPE==='kimbap'&&!/^benitoite(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';{const G0=GEMS[i],p=LP_SHAPE==='raw'?/^(ruby|sapphire|benitoite)$/.test(G0.st)&&'x'+G0.k:/^(ruby|sapphire|benitoite)raw$/.test(G0.st)&&G0.k.slice(1);if(p)i=GEMS.findIndex(G=>G.k===p)}
+ function setGem(i){if(window.LP_APR){/* b1591 만우절: 금을 누르면 황철석 (과산) */const t=GEMS[i].st,c=(GEMS[gi]||{}).st;if(t==='gold'){if(c!=='gold'&&!(c==='pyrite'&&window.LP_FG)){const y=GEMS[i].py;i=GEMS.findIndex(G=>G.st==='pyrite'&&G.py===y);window.LP_FG=1;setTimeout(()=>dispatchEvent(new Event('lpfg')),0)}else{if(c!=='gold')setTimeout(()=>dispatchEvent(new Event('lpfg')),0);window.LP_FG=0}}else if(t!=='pyrite')window.LP_FG=0}if(LP_SHAPE==='heart'&&!/^ruby(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';if(LP_SHAPE==='kimbap'&&!/^benitoite(raw)?$/.test(GEMS[i].st))LP_SHAPE='cut';{const G0=GEMS[i],p=LP_SHAPE==='raw'?/^(ruby|sapphire|benitoite)$/.test(G0.st)&&'x'+G0.k:/^(ruby|sapphire|benitoite)raw$/.test(G0.st)&&G0.k.slice(1);if(p)i=GEMS.findIndex(G=>G.k===p)}
    {const h=G0=>{const GG=GEMS[i],c=(GG.shades&&!(GG.st==='beryl'&&LP_SHAPE==='raw')?GG.shades[LP_SHADE]:{c:lt==='bulb'&&GG.cw||GG.c}).c.slice(1),q=[0,2,4].map(k=>parseInt(c.substr(k,2),16)),m=(f,b)=>'#'+q.map((v,k)=>Math.round(v*f+b[k]*(1-f)).toString(16).padStart(2,'0')).join('');const M=document.querySelector('main').style;M.setProperty('--lpA',m(.3,[14,12,18]));M.setProperty('--lpB',m(.11,[14,12,20]));
      const [r,gg,b]=q.map(v=>v/255),mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),L=(mx+mn)/2,D=mx-mn,S0=D?D/(1-Math.abs(2*L-1)):0;let H=0;if(D){H=mx===r?((gg-b)/D)%6:mx===gg?(b-r)/D+2:(r-gg)/D+4;H*=60;if(H<0)H+=360}
      const hsl=(l,sm)=>`hsl(${H.toFixed(0)} ${(Math.min(1,S0)*sm*100).toFixed(0)}% ${(l*100).toFixed(0)}%)`;M.setProperty('--pink',hsl(.78,.9));M.setProperty('--lpT',hsl(.6,1));M.setProperty('--lpP',hsl(.9,.75));
@@ -4235,6 +4235,13 @@ const chk=()=>{if(!is()){off();return}if(on){tx();setTimeout(tx,60);setTimeout(t
 addEventListener('lpgem',()=>setTimeout(chk,0));setTimeout(chk,900);
 const key=()=>{try{const Q=LP_GET();return Q.GEMS[Q.gi].k}catch(e){return''}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chips button,.lp-chips button');if(!b||!on||!is())return;const k=key();setTimeout(()=>{if(!on||!is()||key()!==k||tm)return;lv=(lv+1)%ST.length;LP_DOT=ST[lv];snd();up();tx();setTimeout(tx,80);setTimeout(()=>{if(on)say(SAY[lv]||w('다시 처음부터.','Back to the start.','最初から。'))},160)},0)},true);
+})();
+</script><script>/* LPFOOL (b1591, 만우절, 과산 「금 클릭하면 황철석 뜨게」): 바꿔치기는 setGem 맨 앞에서 하고 여기는 알림만. 황철석이 뜬 채로 금을 한 번 더 누르면 진짜 금. LP_FG = 속은 상태 */
+(function(){if(!window.LP_APR)return;let tm=0;
+const w=(k,e,j)=>window.LP_JA?j:(()=>{try{return LP_GET().EN}catch(e){return false}})()?e:k;
+const say=()=>{const H=document.documentElement,m=document.getElementById('lpWmMsg');if(!m||document.querySelector('main').dataset.st!==(window.LP_FG?'pyrite':'gold'))return;if(document.hidden||H.classList.contains('lpCutOn')){tm=setTimeout(say,700);return}
+ m.textContent=window.LP_FG?w('금인 줄 알았죠?','Thought it was gold?','金だと思いましたか？'):w('이번엔 진짜 금이에요. 아마도요.','This one is real gold. Probably.','今度は本物の金です。たぶん。');m.hidden=false;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),2800)};
+addEventListener('lpfg',()=>{clearTimeout(tm);tm=setTimeout(say,600)});
 })();
 </script><script>/* LPPIX (b1452, 만우절, 과산 「픽셀 돌」): 픽셀 돌을 고른 채로 칩을 또 누르면 한 덩이씩 캐짐. 여섯 번째에 다 캐고 다시 생김. LP_PIX = {h: 깨진 단계, y: 통통 튀는 높이} */
 (function(){if(!window.LP_APR)return;
