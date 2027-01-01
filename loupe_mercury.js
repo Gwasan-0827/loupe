@@ -34,7 +34,7 @@ const VS=`#version 300 es
 layout(location=0) in vec2 q0;uniform vec2 asp;uniform float zoom,up;out vec2 q;
 void main(){q=q0*1.24;gl_Position=vec4(q*zoom*asp+vec2(0.,up),0.,1.);}`;
 const FS=`#version 300 es
-precision highp float;precision highp int;uniform mat3 model;in vec2 q;uniform mat3 stage;uniform vec2 slope;uniform float azimuth;uniform float pixel;uniform vec3 upv;uniform float tm;uniform int count,mode,studio;uniform bool pool,section;const int MAX=18;uniform vec4 solids[MAX],shapes[MAX],tails[MAX],tips[MAX];out vec4 color;const float W=.962;const float H=.223;const float E=.000085;mat3 room;float sat(float u){return clamp(u,0.,1.);}
+precision highp float;precision highp int;uniform mat3 model;in vec2 q;uniform mat3 stage;uniform vec2 slope;uniform float azimuth;uniform float pixel;uniform vec3 upv;uniform float tm;uniform int count,mode,studio;uniform bool pool,section;uniform float gold;float n2(vec2 p);const int MAX=18;uniform vec4 solids[MAX],shapes[MAX],tails[MAX],tips[MAX];out vec4 color;const float W=.962;const float H=.223;const float E=.000085;mat3 room;float sat(float u){return clamp(u,0.,1.);}
 float sq(float x){return x*x;}
 float g(float x){return exp(-x*x);}
 float low(float a,float b,float k){return min(a,b)-.25*k*sq(max(0.,1.-abs(a-b)/k));}
@@ -80,6 +80,8 @@ float r=length(p.xy);vec3 w=room*p;vec3 c=mix(vec3(.022,.031,.046),vec3(.114,.13
 if(j>=count)break;vec4 b=solids[j];float h=b.w;vec2 u=p.xy-b.xy+shift*h*.665;float R=length(u)-b.z;float edge=smoothstep(-.31*h,.14*h,R);float glint=g((R+.36*h)/(.24*h));c=mix(c,vec3(.008,.012,.017)+vec3(glint*.012),.46*(1.-edge));}
 
 return c;}
+/* 수금(b1592, 만우절): 금칠. 칠이 덜 된 자리로 은색이 비침 */
+vec3 paint(vec2 u,float k){float a=n2(u*3.1+k*7.3+2.)*.72+n2(u*9.+k*3.1)*.28;return mix(vec3(1.),mix(vec3(1.),vec3(1.16,.73,.19),smoothstep(.20,.235,a)),gold);}
 vec3 silver(vec3 p,vec3 d,int id){
 vec3 n=surface(p,id);vec3 b=reflect(d,n);float ao=1.,v=env(p,b,.0016);float best=3.;for(int j=0;j<MAX;j++){
 if(j>=count)break;if(j==id)continue;vec4 m=solids[j];float dist=length(m.xy-p.xy);ao*=1.-.25*sat(1.-(dist-m.z)/(.77*m.z));vec3 axes=vec3(m.z,m.z,m.w*.94);vec3 dp=(p-vec3(m.xy,m.w*.86))/axes;vec3 dir=b/axes;float a=dot(dir,dir),h=dot(dir,dp),c=dot(dp,dp)-1.,disc=h*h-a*c;if(disc>0.&&h<0.){
@@ -89,7 +91,7 @@ best=t;vec3 w=normalize((dp+t*dir)/axes);v=.022+.56*env(p+t*b,reflect(b,w),.019)
 }
 float edge=cyl(p,b,W).y;float z=p.z+edge*b.z;if(edge>0.&&z>=0.&&z<H&&edge<best){
 v*=.76;v+=.56*g((z-H+.021)*119.)+.24*g((z-.015)*152.);}
-v*=ao*(.075+.925*smoothstep(.001,.7*solids[id].w,p.z));v+=.096*exp(-sq((p.z-.08*solids[id].w)/(.061*solids[id].w)));v+=.014;return vec3(v*.932);}
+v*=ao*(.075+.925*smoothstep(.001,.7*solids[id].w,p.z));v+=.096*exp(-sq((p.z-.08*solids[id].w)/(.061*solids[id].w)));v+=.014;vec2 pu=pool?p.xy:(p.xy-solids[id].xy)/max(solids[id].z,.12);return vec3(v*.932)*paint(pu,pool?0.:floor(solids[id].z*40.));}
 float wallSpec(vec3 p,vec3 n,vec3 d){
 return env(p,reflect(d,n),.005);}
 vec3 wallColor(vec3 col,vec3 p,vec3 d,float z,float strength){
@@ -102,7 +104,7 @@ return 20.;}
 vec3 rimColor(vec3 c,vec3 p,vec3 d,float z,float R){
 vec3 r=vec3(normalize(p.xy),0.);vec3 n=normalize(p-r*R-vec3(0,0,z));float a=sat(abs(dot(n,d)));float e=env(p,reflect(d,n),.012);float k=.058+.925*pow(1.-a,4.);vec3 rd=refract(d,n,1./1.485);float refl=env(p,reflect(rd,normalize(n-.65*r)),.032);float thin=g((a-.57)*27.)*.44+g((a-.82)*44.)*.231;vec3 glass=vec3(.78,.914,.998)*(.015+thin+.08*refl)+vec3(k*e+.106*e);return mix(c,glass,.69+.30*(1.-a))+.024;}
 vec4 profileView(vec2 screen){
-vec2 q=screen+vec2(.838,.089);float a=length(vec2(max(abs(q.x)-.98,0.),max(abs(q.y-.09)-.113,0.)))-.020;if(a>0.)return vec4(0.);float x=abs(q.x),z=q.y;float lip=length(vec2(x-.981,z-H+.019))-.019;bool glass=z<0.||x>W;if(z>H-.019&&lip>0.)return vec4(0.);float h=heightAt(vec2(q.x,0.));if(!glass&&z>h)return vec4(0.);float m=sin(azimuth)*.55;float t=x-W;float y=clamp(z/max(.001,h),0.,1.);float v=.02+.315*g((y-.28)*3.3)+.31*g((y-.85)*6.)+2.79*g((y-.945)*44.);v+=.45*g((x-.818-.172*m)*15.)*(.61+.39*y);v+=.56*g((x-.944)*98.)*y+.94*g((h-z)*870.);v*=.62+.38*smoothstep(0.,.016,z);if(!glass)return vec4(film(vec3(v)),1.);vec3 col=vec3(.046,.079,.101);float light=g(t*870.)+g((t-.036)*940.)+g(z*540.)+.36*g((z+.041)*736.);light+=.45*g(lip*980.)+.214*g((x-.975)*317.)+.25*g((z+.032)*309.);col+=vec3(.75,.905,.98)*light;if(z>H-.019)col+=vec3(.87,.947,.99)*.33*g((x-.978)*119.);return vec4(film(col)*.849,.849);}
+vec2 q=screen+vec2(.838,.089);float a=length(vec2(max(abs(q.x)-.98,0.),max(abs(q.y-.09)-.113,0.)))-.020;if(a>0.)return vec4(0.);float x=abs(q.x),z=q.y;float lip=length(vec2(x-.981,z-H+.019))-.019;bool glass=z<0.||x>W;if(z>H-.019&&lip>0.)return vec4(0.);float h=heightAt(vec2(q.x,0.));if(!glass&&z>h)return vec4(0.);float m=sin(azimuth)*.55;float t=x-W;float y=clamp(z/max(.001,h),0.,1.);float v=.02+.315*g((y-.28)*3.3)+.31*g((y-.85)*6.)+2.79*g((y-.945)*44.);v+=.45*g((x-.818-.172*m)*15.)*(.61+.39*y);v+=.56*g((x-.944)*98.)*y+.94*g((h-z)*870.);v*=.62+.38*smoothstep(0.,.016,z);if(!glass)return vec4(film(vec3(v)*mix(vec3(1.),vec3(1.16,.73,.19),gold)),1.);vec3 col=vec3(.046,.079,.101);float light=g(t*870.)+g((t-.036)*940.)+g(z*540.)+.36*g((z+.041)*736.);light+=.45*g(lip*980.)+.214*g((x-.975)*317.)+.25*g((z+.032)*309.);col+=vec3(.75,.905,.98)*light;if(z>H-.019)col+=vec3(.87,.947,.99)*.33*g((x-.978)*119.);return vec4(film(col)*.849,.849);}
 float gline(vec2 u){vec2 w=fwidth(u);if(w.x>1.)w.x=.03;vec2 e=abs(fract(u-.5)-.5)/max(w,vec2(1e-4));return 1.-smoothstep(.6,1.6,min(e.x,e.y));}
 vec4 dish(){
 vec2 xy=q;mat3 inv=transpose(model);mat3 az=mat3(cos(azimuth),sin(azimuth),0.,-sin(azimuth),cos(azimuth),0.,0.,0.,1.);room=az*stage;vec3 d=inv*vec3(0.,0.,-1.);if(abs(d.z)<2e-4)d.z=d.z<0.?-2e-4:2e-4;vec3 o=inv*vec3(xy,0.)+vec3(0.,0.,.093);bool top=d.z<0.;vec2 outHit=cyl(o,d,1.),inHit=cyl(o,d,W);if(outHit.x>outHit.y)return vec4(0.);float t0=-o.z/d.z,upper=(H-o.z)/d.z,lower=(-.043-o.z)/d.z;float ta=min(upper,lower),tb=max(upper,lower);if(outHit.x>tb||outHit.y<ta)return vec4(0.);vec3 pt=o+t0*d;float rr=length(pt.xy);bool floorV=rr<1.;float cov=clamp((min(outHit.y,tb)-max(outHit.x,ta))/(9.*pixel),0.,1.);if(mode==2){
@@ -117,7 +119,7 @@ if(!floorV&&back<H&&back>=-.043)scene=wallColor(scene,o+outHit.y*d,d,back,1.);if
 /* 밑에서: 유리 바닥 너머로 봄 */
 alpha=.40;if(back<H&&back>=-.043)scene=wallColor(scene,o+outHit.y*d,d,back,1.);if(bi<H&&bi>0.)scene=wallColor(scene,o+inHit.y*d,d,bi,.81);hg=trace(o,d,max(t0,-9.),9.);}
 metal=hg.y>=0.;if(metal){
-vec3 p=o+hg.x*d;if(!top&&p.z<.004){vec3 n=vec3(0.,0.,-1.);scene=vec3(.93*env(p,reflect(d,n),.012)+.02);}
+vec3 p=o+hg.x*d;if(!top&&p.z<.004){vec3 n=vec3(0.,0.,-1.);scene=vec3(.93*env(p,reflect(d,n),.012)+.02)*mix(vec3(1.),vec3(1.16,.73,.19),gold);}
 else scene=silver(p,d,int(hg.y));alpha=1.;}else if(near1<pixel&&nearHit.y>=0.){
 /* 은빛 테두리 다듬기 */
 float k=1.-near1/pixel;scene=mix(scene,silver(o+nearHit.x*d,d,int(nearHit.y)),k);alpha=mix(alpha,1.,k);}
@@ -309,6 +311,6 @@ window.LP_HG=function(g){
   const ZM=o.zoom*(o.ph&&id!==3?1-.18*clamp((cs(pitch)-.72)/.28,0,1):1),M=rotation(pitch,yaw),T=[1,0,0,0,1,0,0,0,1],UP=mul(X(-pitch),[1,0,0,0,1,0,0,0,1]).slice(6),pk=pack();
   const s=begin(g,P,v),bl=g.isEnabled(g.BLEND);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);
   g.uniform2fv(u('asp'),o.asp);g.uniform1f(u('zoom'),ZM);g.uniform1f(u('up'),(o.asp[0]===1&&o.asp[1]===1&&!o.ph&&o.W<500?0:o.ph?.19:.13)*o.asp[1]);g.uniformMatrix3fv(u('model'),false,M);g.uniformMatrix3fv(u('stage'),false,T);g.uniform2fv(u('slope'),tilt);g.uniform3fv(u('upv'),UP);g.uniform1f(u('tm'),TM);g.uniform1f(u('azimuth'),(o.angle+86)*rad);
-  g.uniform1f(u('pixel'),2/(ZM*Math.max(o.W||800,200)*Math.min(o.asp[0],1)));g.uniform1i(u('mode'),o.wire?2:o.uv?1:0);g.uniform1i(u('pool'),+pool);g.uniform1i(u('section'),+(id===3));g.uniform1i(u('studio'),light);g.uniform1i(u('count'),drops.length);for(const k in pk)g.uniform4fv(u(k+'[0]'),pk[k]);
+  g.uniform1f(u('pixel'),2/(ZM*Math.max(o.W||800,200)*Math.min(o.asp[0],1)));g.uniform1i(u('mode'),o.wire?2:o.uv?1:0);g.uniform1i(u('pool'),+pool);g.uniform1i(u('section'),+(id===3));g.uniform1i(u('studio'),light);g.uniform1f(u('gold'),(()=>{try{const G=LP_GET();return G.GEMS[G.gi].k==='sug'?1:0}catch(e){return 0}})());g.uniform1i(u('count'),drops.length);for(const k in pk)g.uniform4fv(u(k+'[0]'),pk[k]);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);if(!bl)g.disable(g.BLEND);end(g,s)}}};
 })();
