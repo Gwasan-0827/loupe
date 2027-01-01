@@ -244,6 +244,8 @@ void main(){
  if(mode==1)result*=1.4;
  vec3 outp=tone(result);
  if(isFilm)outp=mix(vec3(dot(outp,vec3(.28,.54,.18))),outp,1.006);
+ /* b1576 산화막 없는 비스무트: 은색에 분홍기 살짝. 그늘일수록 여러 번 튕겨서 조금 더 진함 */
+ if(mode==1)outp*=mix(vec3(1.,.855,.87),vec3(1.,.932,.938),smoothstep(.15,.9,outp.g));
  color=vec4(outp,1.);
 }`;
 window.LP_BIS=function(g){
