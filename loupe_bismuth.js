@@ -534,7 +534,7 @@ void main(){
    vec3 under=vec3(.62,.60,.575);
    float oxid=clamp(weight*(1.-.24*pow(view,3.5)-.13*tiny-.092*dent),0.,1.);
    float az0=inf.x+.026*f+.020*q-.10*(1.-nd*nd)+.020*sin(23.*inf.w+1.4*f);
-   vec3 alb=pow(azure(az0),vec3(1.55))*1.22;alb=mix(alb*(1.+1.5*(1.-smoothstep(.22,.42,az0))),vec3(.72,.95,1.),gWhite*.9);metal=mix(under,alb,oxid);
+   vec3 alb=pow(azure(az0),vec3(1.32))*1.10;alb=mix(alb*(1.+1.5*(1.-smoothstep(.22,.42,az0))),vec3(.72,.95,1.),gWhite*.9);metal=mix(under,alb,oxid);
  }
  vec3 env=studio(refl,1.13);
  float card=dot(refl,normalize(vec3(.702,.531,-.473)));
@@ -617,7 +617,7 @@ void main(){
   result+=(metal*.72+vec3(.035,.045,.06))*sh*ao*ao*(topf?1.:.7)+metal*(topf?.085:.05)*ao;
  }
  vec3 outp=tone(result);
- if(isFilm){vec3 sap=sapphireMetal(point,normalize(N),v,inf0);sap=pow(sap,vec3(1.25));outp=1.-(1.-sap*.62)*(1.-outp*.86);float lm=dot(outp,vec3(.3,.55,.15));outp=clamp(mix(vec3(lm),outp,mix(1.40,1.05,gWhite)),0.,1.);outp=mix(outp,outp*outp*(3.-2.*outp),.28);outp=1.-(1.-outp)*(1.-vec3(.40,.50,.54)*gWhite*inf.y*(topf?1.:.5));}
+ if(isFilm){vec3 sap=sapphireMetal(point,normalize(N),v,inf0);sap=pow(sap,vec3(1.25));outp=1.-(1.-sap*.62)*(1.-outp*.86);float lm=dot(outp,vec3(.3,.55,.15));outp=clamp(mix(vec3(lm),outp,mix(1.12,1.0,gWhite)),0.,1.);outp=mix(outp,outp*outp*(3.-2.*outp),.22);outp*=.95;outp=1.-(1.-outp)*(1.-vec3(.40,.50,.54)*gWhite*inf.y*(topf?1.:.5));}
  else outp*=1.18;
  if(isFilm)outp=mix(vec3(dot(outp,vec3(.28,.54,.18))),outp,1.006);
  /* b1576 산화막 없는 비스무트: 은색에 분홍기 살짝. 그늘일수록 여러 번 튕겨서 조금 더 진함 */
