@@ -4328,8 +4328,8 @@ const lab=()=>{B.textContent=S==='float'||S==='rise'?w('중력 켜기','Turn gra
 const gone=()=>{S='gone';n++;y=innerHeight*1.25;put();T.innerHTML='';T.append(n>1?w('또 떨어졌습니다.','It fell again.','また落ちました。'):w('오스뮴이 너무 무겁습니다.','The osmium is too heavy.','オスミウムが重すぎます。'));const q=document.createElement('small');q.textContent=n>1?w('지금까지 '+n+'번 떨어졌어요.','That makes '+n+' falls so far.','これで'+n+'回目です。'):w('관찰하려면 중력을 꺼 주세요.','Turn gravity off to take a look.','観察するには重力を切ってください。');T.append(q);T.hidden=false;B.hidden=false;lab();dn()};
 const dn=()=>{const e=$('gDn'),x=w(' (너무 무거움)',' (too heavy)','（重すぎ）');if(e&&is()&&!e.textContent.includes(x))e.textContent+=x};
 const step=now=>{raf=0;if(!is()){off();return}const d=Math.min(.05,(now-last)/1000||.016);last=now;const h=innerHeight;
- if(S==='creak'){const t=(now-t0)/1000;if(!scr&&t>.1){scr=1;snd(12)}y=t<.55?Math.sin(t*46)*2.2+t*26:y;put();if(t>=.55){S='fall';v=0;hit=false;lt=performance.now()+120;up=0}}
- else if(S==='fall'){/* b1596: 비명(1.1초)이 끝날 때쯤 조작 바에 부딪히게 */if(!scr&&now-t0>120){scr=1;snd(12)}v+=1.77*h*d;y+=v*d;put();if(!hit&&y>h*.34){hit=true;H.classList.add('lpOsD');snd(11);shake(9)}if(y>h*1.15){gone();return}}
+ if(S==='creak'){const t=(now-t0)/1000;if(!scr&&t>.1){scr=1;snd(12)}y=t<.85?Math.sin(t*46)*(1.6+t*3)+t*22:y;put();if(t>=.85){S='fall';v=0;hit=false;lt=performance.now()+120;up=0}}
+ else if(S==='fall'){/* b1598: 추락은 빠르게(과산), 대신 공중에서 더 버티다 떨어져서 비명(1.1초)이 끝날 때 부딪힘. 위에서 다시 떨어질 땐 화면 밖에서 비명부터 */if(!scr){scr=1;snd(12)}if(y<-h*.9&&now-t0<480){raf=requestAnimationFrame(step);return}v+=6*h*d;y+=v*d;put();if(!hit&&y>h*.34){hit=true;H.classList.add('lpOsD');snd(11);shake(9)}if(y>h*1.15){gone();return}}
  else if(S==='rise'){const k=Math.min(1,(now-t0)/1700),e=1-Math.pow(1-k,3);y=y0*(1-e);put();if(k>=1){S='float';t0=now}}
  else if(S==='float'){y=Math.sin((now-t0)/1000*1.3)*7;put()}
  else return;
