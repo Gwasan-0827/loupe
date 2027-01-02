@@ -2569,9 +2569,16 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
       // 영어 로고는 글자가 많아서 폰에선 화면 폭에 맞춰 줄인다
       const lfit = Math.min(1, (W * .84 / U) / total); if(lfit < 1) x.scale(lfit, lfit);
       let px = -total / 2, sl = [];
-      // 크롬 글자: 위는 하얗게, 가운데 어두운 반사선, 아래는 은빛
-      const chrome = x.createLinearGradient(0, -F * .46, 0, F * .46);
-      chrome.addColorStop(0, '#ffffff'); chrome.addColorStop(.42, '#f2d6de'); chrome.addColorStop(.5, '#9a5a70'); chrome.addColorStop(.56, '#fff0f4'); chrome.addColorStop(.8, '#ecb4c6'); chrome.addColorStop(1, '#ffcdd7');
+      // b1655 깎은 보석 글자(과산 「텍스트 그라데이션 리워크」): // 와 같은 기울기로 잘린 면 + 아래로 갈수록 짙은 장밋빛 + 한 번 지나가는 반짝임
+      const nq = Math.hypot(1, SLANT), nx = 1 / nq, ny = SLANT / nq, gH = (total / 2 + F * .5) * nx + F * .5 * Math.abs(ny);
+      const slantG = () => x.createLinearGradient(-nx * gH, -ny * gH, nx * gH, ny * gH);
+      const chrome = slantG(), FC = ['#ffffff', '#ffd3df', '#fff6f8', '#ffb3c7', '#ffe6ed', '#ffffff', '#ffa3bb', '#fff2f5', '#ffc9d7'], FS_ = [.05, .035, .07, .03, .055, .04, .06, .03, .045];
+      for(let u = 0, k = 0; u < 1; k++){ const e = Math.min(1, u + FS_[(k * 4) % 9]), c1 = FC[(k * 5) % 9]; chrome.addColorStop(u, c1); chrome.addColorStop(Math.max(u, e - .0015), c1); u = e; }
+      const deep = x.createLinearGradient(0, -F * .40, 0, F * .40);
+      deep.addColorStop(0, 'rgba(255,255,255,.55)'); deep.addColorStop(.30, 'rgba(255,255,255,0)'); deep.addColorStop(.48, 'rgba(240,70,115,0)'); deep.addColorStop(1, 'rgba(236,62,112,.40)');
+      const gp = seg(t, LOGO_AT + LOGO_DUR - 100, LOGO_AT + LOGO_DUR + 900), glint = gp > 0 && gp < 1 && !RX_REDUCED ? slantG() : null;
+      if(glint){ const u = -.12 + gp * 1.24, st = (o, c1) => glint.addColorStop(Math.max(0, Math.min(1, o)), c1); st(u - .09, 'rgba(255,255,255,0)'); st(u - .02, 'rgba(255,255,255,.95)'); st(u + .02, 'rgba(255,255,255,.95)'); st(u + .05, 'rgba(255,255,255,0)'); }
+      const gem = (c, mx, my) => { x.fillText(c, mx, my); x.save(); x.shadowBlur = 0; x.shadowColor = 'transparent'; x.fillStyle = deep; x.fillText(c, mx, my); if(glint){ x.fillStyle = glint; x.fillText(c, mx, my); } x.restore(); };
       TITLE.forEach((c, i) => {
         const w = ws[i], mid = px + w / 2;
         if(c === '/'){
@@ -2579,7 +2586,7 @@ let rxIntro = function(){}, rxIntroOpen, rxIntroStuck, rxIntroBoom;
           x.save(); x.shadowColor = charge ? '#fff' : PW; x.shadowBlur = (charge ? 40 : 22) * (DPR); x.fillStyle = charge ? '#fff' : PW_L; x.textAlign = 'center'; x.fillText('/', mid, 0); x.restore();
         } else if(glyph[i] === c){
           x.fillStyle = chrome; x.textAlign = 'center'; x.shadowColor = 'rgba(255,95,134,.75)'; x.shadowBlur = 16 * DPR;
-          if(SMALL.has(i)){ x.save(); x.font = FS; x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else if(SMALL.size){ x.save(); x.textBaseline = 'alphabetic'; x.fillText(c, mid, F * .36); x.restore(); } else x.fillText(c, mid, 0);
+          if(SMALL.has(i)){ x.save(); x.font = FS; x.textBaseline = 'alphabetic'; gem(c, mid, F * .36); x.restore(); } else if(SMALL.size){ x.save(); x.textBaseline = 'alphabetic'; gem(c, mid, F * .36); x.restore(); } else gem(c, mid, 0);
         } else {
           x.save(); x.font = `600 ${F * (W < 700 ? .34 : .5)}px ui-monospace, Menlo, monospace`; x.fillStyle = PW; x.shadowColor = PW; x.shadowBlur = 12 * DPR; x.textAlign = 'center'; x.fillText(glyph[i], mid, 0); x.restore();
         }
